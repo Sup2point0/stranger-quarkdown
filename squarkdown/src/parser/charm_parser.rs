@@ -243,6 +243,7 @@ impl CharmParser<'_>
 					Ok(id) => id,
 					Err(e) => {
 						self.errors.push(e);
+						self.advance()?;
 
 						while let c = self.current()?
 							&& !Self::is_ident_char(c)
@@ -965,6 +966,17 @@ mod recovery {
 				-->
 			"});
 			assert_eq!( page.flags, strings!["how"] );
+			assert_eq!( page.title, str!("Success") );
+		}
+
+		#[test] fn with_starting_hyphen() {
+			let page = parse(indoc! {"
+				# Test
+				<!-- #SQUARK live! -bad
+				| dest = .
+				| title = Success
+				-->
+			"});
 			assert_eq!( page.title, str!("Success") );
 		}
 

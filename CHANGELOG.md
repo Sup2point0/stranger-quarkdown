@@ -32,6 +32,12 @@ I’m working on fixing these!
 <br>
 
 
+## v4.10.3
+
+### Fixes
+- Parser no longer hanging when you start a charm squark flag with `-`.
+
+
 ## v4.10.2
 
 ### New
