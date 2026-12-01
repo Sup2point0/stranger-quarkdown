@@ -27,6 +27,11 @@ use std::path::{ Path, PathBuf };
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct PageData
 {
+	/// (for internal use) Should rendering for this page be skipped?
+	/// 
+	/// This is set, for instance, when conflicting routes are found.
+	pub(crate) _skip_render: bool,
+
 	/// The unique stable identifier for the page, normalised from `.filepath`.
 	pub shard: Shard,
 
@@ -207,6 +212,7 @@ impl PageData
 
 		errs.or_else(||
 			Self {
+				_skip_render: false,
 				shard: Self::shard_for(&filepath, config),
 				filepath,
 				flags,

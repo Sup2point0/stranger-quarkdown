@@ -34,6 +34,9 @@ I’m working on fixing these!
 
 ## v4.10.3
 
+### New
+- Skip rendering for pages with conflicting destinations when `errors.strict` is enabled.
+
 ### Fixes
 - Parser no longer hanging when you start a charm squark flag with `-`.
 

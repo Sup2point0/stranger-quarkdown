@@ -12,7 +12,7 @@ use serde::ser::SerializeMap;
 use time::{ UtcDateTime, macros::* };
 
 use std::collections::{ HashSet, HashMap, BTreeMap };
-use std::path::{ Path };
+use std::path::{ PathBuf };
 use std::sync::atomic::{ AtomicUsize };
 
 
@@ -74,6 +74,10 @@ impl SiteData
 
 	pub fn pages(&self) -> impl Iterator<Item = &PageData> {
 		self.pages.values()
+	}
+
+	pub fn pages_mut(&mut self) -> impl Iterator<Item = &mut PageData> {
+		self.pages.values_mut()
 	}
 
 	#[must_use]
@@ -139,26 +143,31 @@ impl SiteData
 	}
 
 	/// Check if there are conflicting active pages in the site that export to the same destination folder (which would mean one overwrites the other).
-	pub fn check_conflicts(&self, config: &SquarkupConfig) -> SquarkResult
+	pub fn check_conflicts(&mut self, config: &SquarkupConfig) -> SquarkResult
 	{
-		let mut seen_dests = HashMap::<&Path, &PageData>::new();
+		let mut seen_dests = HashMap::<PathBuf, &mut PageData>::new();
 
-		for page in self.pages() {
-			let dest = &page.destination;
+		for page in self.pages_mut() {
+			let dest = page.destination.to_path_buf();
+			let target = utils::display_rel(&dest, &config.paths.site);
 
-			if let Some(existing) = seen_dests.insert(dest, page)
+			if let Some(existing) = seen_dests.get_mut(&dest)
 			{
+				page._skip_render = true;
+				existing._skip_render = true;
+				
 				recoverable! {
 					msg: fmt!(
-						"Found conflicting pages: {W}{}{R} and {W}{}{R} both want to export to {W}{}",
+						"Found conflicting pages: {W}{}{R} and {W}{}{R} both want to export to {W}{target}",
 						utils::display_rel(&existing.filepath, &config.paths.root),
 						utils::display_rel(&page.filepath, &config.paths.root),
-						utils::display_rel(dest, &config.paths.site),
 					),
 					hint: str!("Pages must have unique export destinations, otherwise one will overwrite the other"),
 					debug: vec![],
 				}
 			}
+
+			seen_dests.insert(dest, page);
 		}
 
 		Ok(())

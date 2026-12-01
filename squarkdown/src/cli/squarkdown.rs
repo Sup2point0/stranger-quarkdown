@@ -165,7 +165,9 @@ fn squarkup(
 			.try_for_each(|(_shard, page)|
 			{
 				let Err(errs) = renderer::render(
-					page, &site_data, &config, dry_run, &successful_writes,
+					page, &site_data, &config,
+					dry_run || page._skip_render,
+					&successful_writes,
 				);
 				if errs.how_to_handle(&config) != None {
 					pages_with_errors.fetch_add(1, Ordering::Relaxed);

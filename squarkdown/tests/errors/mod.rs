@@ -115,6 +115,17 @@ use path_macro::path;
 	assert_not!( path!(*TESTS / "errors/conflicts/top").exists() );
 }
 
+/// Squarkdown errors on 2-page conflicts with `config.errors.strict = true`.
+#[test] fn conflicts_continue()
+{
+	let (status, out) = capture_squarkup_from("errors/conflicts-continue");
+	assert!( status.success() );
+	assert_contains!( out, "conflicting" );
+	assert_contains!( out, "left.md" );
+	assert_contains!( out, "right.md" );
+	assert_not!( path!(*TESTS / "errors/conflicts-continue/top").exists() );
+}
+
 /// Squarkdown errors on 3-page conflicts with `config.errors.strict = true`.
 #[test] fn many_conflicts_crashes()
 {
